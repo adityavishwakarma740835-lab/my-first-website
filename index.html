@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Challenge Tracker — Build Consistency, One Day at a Time</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===================== CREATE CHALLENGE SCREEN ===================== -->
+  <div id="create-screen" class="screen active">
+    <div class="create-container">
+      <!-- Logo using Unicode -->
+      <div class="app-logo" aria-hidden="true">&#127919;</div>
+      <h1 class="app-title">Challenge Tracker</h1>
+      <p class="app-subtitle">Build Consistency, One Day at a Time</p>
+      <p class="app-description">
+        Create a personal challenge, track your daily progress, build streaks,
+        and generate professional PDF reports &mdash; all saved securely in your browser.
+      </p>
+
+      <form id="create-form" novalidate>
+        <!-- Challenge Name -->
+        <div class="form-group">
+          <label for="challenge-name">Challenge Name</label>
+          <input type="text" id="challenge-name" maxlength="80"
+                 placeholder="e.g., Learn Python, Daily Workout" required
+                 autocomplete="off">
+          <span class="char-count" id="name-char-count">0 / 80</span>
+        </div>
+
+        <!-- Challenge Duration -->
+        <div class="form-group">
+          <label for="challenge-duration">Challenge Duration (days)</label>
+          <input type="number" id="challenge-duration" min="1" max="365" step="1"
+                 placeholder="e.g., 30" required>
+          <span class="input-hint">Enter a number between 1 and 365</span>
+        </div>
+
+        <!-- Start Date -->
+        <div class="form-group">
+          <label for="start-date">Start Date</label>
+          <input type="date" id="start-date" required>
+        </div>
+
+        <!-- Calculated End Date Preview -->
+        <div class="form-group">
+          <div class="end-date-preview">
+            <span class="end-date-label">Challenge End Date:</span>
+            <span id="end-date-display">&mdash;</span>
+          </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="form-error" class="error-message" role="alert" aria-live="assertive"></div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="create-btn" class="btn btn-primary btn-large">
+          &#128640; Start My Challenge
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== DASHBOARD SCREEN ===================== -->
+  <div id="dashboard-screen" class="screen">
+
+    <!-- Dashboard Header -->
+    <header class="dashboard-header">
+      <div class="header-top">
+        <div class="header-brand">
+          <span class="app-logo-small" aria-hidden="true">&#127919;</span>
+          <span class="brand-text">Challenge Tracker</span>
+        </div>
+        <div class="header-actions">
+          <button id="new-challenge-btn" class="btn btn-secondary" title="Create a new challenge">
+            &#10024; New Challenge
+          </button>
+          <button id="reset-btn" class="btn btn-danger" title="Reset all progress">
+            &#128260; Reset
+          </button>
+          <button id="export-pdf-btn" class="btn btn-primary" title="Export PDF progress report">
+            &#128196; Export PDF
+          </button>
+        </div>
+      </div>
+      <div class="header-info">
+        <h1 id="challenge-title"></h1>
+        <div class="challenge-meta">
+          <span id="meta-duration" class="meta-item">&#128197; <span class="meta-value"></span></span>
+          <span id="meta-dates" class="meta-item">&#128198; <span class="meta-value"></span></span>
+          <span id="challenge-status" class="status-badge"></span>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard-content">
+
+      <!-- Statistics Cards -->
+      <section class="stats-section" aria-label="Challenge Statistics">
+        <div class="stats-grid">
+          <div class="stat-card" id="stat-completed">
+            <div class="stat-icon">&#9989;</div>
+            <div class="stat-value" id="stat-completed-value">0 / 0</div>
+            <div class="stat-label">Completed Days</div>
+          </div>
+          <div class="stat-card" id="stat-remaining">
+            <div class="stat-icon">&#128203;</div>
+            <div class="stat-value" id="stat-remaining-value">0</div>
+            <div class="stat-label">Remaining Days</div>
+          </div>
+          <div class="stat-card" id="stat-progress">
+            <div class="stat-icon">&#128202;</div>
+            <div class="stat-value" id="stat-progress-value">0%</div>
+            <div class="stat-label">Progress</div>
+          </div>
+          <div class="stat-card" id="stat-streak">
+            <div class="stat-icon">&#128293;</div>
+            <div class="stat-value" id="stat-current-streak-value">0 days</div>
+            <div class="stat-label">Current Streak</div>
+          </div>
+          <div class="stat-card stat-card-compact" id="stat-longest">
+            <div class="stat-icon">&#127942;</div>
+            <div class="stat-value" id="stat-longest-streak-value">0 days</div>
+            <div class="stat-label">Longest Streak</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Progress Section -->
+      <section class="progress-section" aria-label="Overall Progress">
+        <div class="progress-bar-container">
+          <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+          </div>
+          <span id="progress-text" class="progress-text">0 / 0 days completed</span>
+        </div>
+        <p id="progress-message" class="motivational-message">Every journey starts with one step.</p>
+      </section>
+
+      <!-- Day-by-Day Tracker -->
+      <section class="day-tracker-section" aria-label="Day-by-Day Tracker">
+        <div class="tracker-header">
+          <h2>Day-by-Day Tracker</h2>
+          <div class="tracker-legend">
+            <div class="legend-item">
+              <span class="legend-color completed" aria-hidden="true"></span>
+              <span>Completed</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-color incomplete" aria-hidden="true"></span>
+              <span>Incomplete</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-color today-legend" aria-hidden="true"></span>
+              <span>Today</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-color future" aria-hidden="true"></span>
+              <span>Future</span>
+            </div>
+          </div>
+        </div>
+        <div id="day-grid" class="day-tracker-grid" role="list" aria-label="Challenge days">
+          <!-- Day items are generated by JavaScript -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Challenge Tracker &mdash; All data is stored locally in your browser. Your progress is private and secure.</p>
+    </footer>
+  </div>
+
+  <!-- ===================== COMPLETION OVERLAY ===================== -->
+  <div id="completion-overlay" class="completion-overlay" role="dialog" aria-modal="true" aria-label="Challenge Completed">
+    <div class="completion-content">
+      <div class="celebration-icon" aria-hidden="true">&#127881;</div>
+      <h2>Congratulations!</h2>
+      <p id="completion-summary">You completed your challenge!</p>
+      <div id="completion-stats-container" class="completion-stats"></div>
+      <div class="completion-actions">
+        <button id="completion-export-btn" class="btn btn-primary">&#128196; Export Final Report</button>
+        <button id="completion-new-btn" class="btn btn-secondary">&#10024; Start New Challenge</button>
+      </div>
+      <button id="completion-close-btn" class="btn btn-ghost">Back to Dashboard</button>
+    </div>
+  </div>
+
+  <!-- ===================== CUSTOM MODAL ===================== -->
+  <div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 id="modal-title"></h3>
+      <p id="modal-message"></p>
+      <div class="modal-actions">
+        <button id="modal-cancel-btn" class="btn btn-secondary">Cancel</button>
+        <button id="modal-confirm-btn" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TOAST CONTAINER ===================== -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ===================== SCRIPTS ===================== -->
+  <!-- jsPDF for PDF generation (client-side) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- jsPDF-AutoTable plugin for table generation in PDFs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <!-- Application logic -->
+  <script src="script.js"></script>
+</body>
+</html>
